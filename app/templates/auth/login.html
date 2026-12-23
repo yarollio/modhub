@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="form-box">
+  <h1>Вход</h1>
+  {% if error %}<div class="flash flash-danger">{{ error }}</div>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Имя пользователя<input name="username" value="{{ values.get('username', '') }}" autofocus required></label>
+    <label>Пароль<input type="password" name="password" required></label>
+    <button class="btn">Войти</button>
+  </form>
+  <p class="muted">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, field_error %}
+{% block title %}Проверка публикации{% endblock %}
+{% block content %}
+<div class="two-col">
+<article class="detail card">
+  <div class="meta"><span class="chip">{{ post.category_name }}</span> {{ status_badge(post.status) }}
+    <span>{{ post.author_name }} · {{ post.created_at|dt }}</span></div>
+  <h1>{{ post.title }}</h1>
+  {% if post.image_filename %}
+    <img class="full" src="{{ url_for('posts.media', filename=post.image_filename) }}" alt="{{ post.title }}">
+  {% endif %}
+  <div class="body-text">{{ post.body }}</div>
+</article>
+<aside>
+  <section class="card pad">
+    <h2>Решение</h2>
+    {% if post.author_id == g.user.id %}
+      <div class="flash flash-warning">Это ваша публикация — модерировать её нельзя.</div>
+    {% elif post.status == 'pending' %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Причина (обязательна при отклонении)
+          <textarea name="reason" rows="3" maxlength="500">{{ values.get('reason', '') }}</textarea>
+          {{ field_error(errors, 'reason') }}</label>
+        <div class="actions">
+          <button class="btn btn-ok" name="decision" value="approved">Одобрить</button>
+          <button class="btn btn-danger" name="decision" value="rejected">Отклонить</button>
+        </div>
+      </form>
+    {% elif post.status == 'approved' %}
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Причина удаления
+          <textarea name="reason" rows="3" maxlength="500">{{ values.get('reason', '') }}</textarea>
+          {{ field_error(errors, 'reason') }}</label>
+        <button class="btn btn-danger" name="decision" value="removed">Удалить из ленты</button>
+      </form>
+    {% else %}
+      <p class="muted">Решение по этой публикации уже принято.</p>
+    {% endif %}
+  </section>
+  <section class="card pad">
+    <h2>История</h2>
+    {% if decisions %}<ul class="timeline">
+      {% for d in decisions %}<li><strong>{{ DECISION_LABELS[d.decision] }}</strong> · {{ d.moderator_name }} · {{ d.created_at|dt }}
+        {% if d.reason %}<div class="muted">{{ d.reason }}</div>{% endif %}</li>{% endfor %}
+    </ul>{% else %}<p class="muted">Решений пока нет.</p>{% endif %}
+  </section>
+  {% if reports %}
+  <section class="card pad">
+    <h2>Жалобы</h2>
+    <ul class="timeline">{% for r in reports %}
+      <li>{{ REPORT_REASONS[r.reason_code] }} — {{ r.reporter_name }} ({{ REPORT_STATUS_LABELS[r.status] }})</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

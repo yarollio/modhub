@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Журнал решений{% endblock %}
+{% block content %}
+<h1>Журнал решений модерации</h1>
+<p class="muted">Всего решений: {{ total }}</p>
+<table class="table">
+  <thead><tr><th>Дата</th><th>Публикация</th><th>Решение</th><th>Модератор</th><th>Причина</th></tr></thead>
+  <tbody>
+  {% for d in decisions %}
+    <tr><td>{{ d.created_at|dt }}</td>
+      <td><a href="{{ url_for('posts.detail', post_id=d.post_id) }}">{{ d.post_title }}</a></td>
+      <td><span class="status status-{{ d.decision }}">{{ DECISION_LABELS[d.decision] }}</span></td>
+      <td>{{ d.moderator_name }}</td><td>{{ d.reason or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('moderation.history', page=page-1) }}">← Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('moderation.history', page=page+1) }}">Вперёд →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

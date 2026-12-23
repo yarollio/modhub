@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Мои публикации{% endblock %}
+{% block content %}
+<h1>Мои публикации</h1>
+{% if posts %}
+<table class="table">
+  <thead><tr><th>Заголовок</th><th>Категория</th><th>Статус</th><th>Последнее решение</th><th>Обновлено</th><th></th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+    <tr>
+      <td><a href="{{ url_for('posts.detail', post_id=p.id) }}">{{ p.title }}</a></td>
+      <td>{{ p.category_name }}</td>
+      <td>{{ status_badge(p.status) }}</td>
+      <td>{% set h = history[p.id] %}{% if h %}{{ h[0].reason or DECISION_LABELS[h[0].decision] }}{% else %}—{% endif %}</td>
+      <td>{{ p.updated_at|dt }}</td>
+      <td class="nowrap">
+        {% if p.status != 'removed' %}<a class="btn btn-ghost btn-sm" href="{{ url_for('posts.edit', post_id=p.id) }}">Изменить</a>{% endif %}
+        <form method="post" action="{{ url_for('posts.delete', post_id=p.id) }}" class="inline" data-confirm="Удалить публикацию безвозвратно?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="empty">У вас пока нет публикаций. <a href="{{ url_for('posts.create') }}">Создать первую</a></div>
+{% endif %}
+{% endblock %}

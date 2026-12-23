@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: modhub
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app run seed && gunicorn run:app --bind 0.0.0.0:$PORT --workers 1

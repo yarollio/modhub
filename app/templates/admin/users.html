@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h1>Пользователи</h1>
+<table class="table">
+  <thead><tr><th>ID</th><th>Имя</th><th>E-mail</th><th>Роль</th><th>Публикаций</th><th>Состояние</th><th>Действия</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td>
+      <td>
+        {% if u.id != g.user.id %}
+        <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="inline-row">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ ROLE_LABELS[r] }}</option>{% endfor %}</select>
+          <button class="btn btn-ghost btn-sm">Сохранить</button>
+        </form>
+        {% else %}{{ ROLE_LABELS[u.role] }} (вы){% endif %}
+      </td>
+      <td>{{ u.posts_count }}</td>
+      <td><span class="status {{ 'status-approved' if u.is_active else 'status-removed' }}">{{ 'Активен' if u.is_active else 'Заблокирован' }}</span></td>
+      <td>
+        {% if u.id != g.user.id %}
+        <form method="post" action="{{ url_for('admin.toggle', user_id=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm {{ 'btn-danger' if u.is_active else 'btn-ok' }}">{{ 'Заблокировать' if u.is_active else 'Разблокировать' }}</button>
+        </form>{% else %}—{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

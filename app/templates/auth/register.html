@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<section class="form-box">
+  <h1>Регистрация</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Имя пользователя<input name="username" value="{{ values.get('username', '') }}" required>
+      {{ field_error(errors, 'username') }}</label>
+    <label>E-mail<input type="email" name="email" value="{{ values.get('email', '') }}" required>
+      {{ field_error(errors, 'email') }}</label>
+    <label>Пароль<input type="password" name="password" required>
+      {{ field_error(errors, 'password') }}</label>
+    <label>Повторите пароль<input type="password" name="password2" required>
+      {{ field_error(errors, 'password2') }}</label>
+    <button class="btn">Создать аккаунт</button>
+  </form>
+</section>
+{% endblock %}

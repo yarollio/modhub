@@ -1,0 +1,25 @@
+{% macro field_error(errors, name) %}
+  {% if errors and errors.get(name) %}<div class="field-error">{{ errors[name] }}</div>{% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+  <span class="status status-{{ status }}">{{ STATUS_LABELS[status] }}</span>
+{% endmacro %}
+
+{% macro post_card(post) %}
+<article class="card post-card">
+  {% if post.image_filename %}
+    <a href="{{ url_for('posts.detail', post_id=post.id) }}">
+      <img class="thumb" src="{{ url_for('posts.media', filename='thumbs/' ~ post.image_filename) }}" alt="{{ post.title }}">
+    </a>
+  {% else %}
+    <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="thumb thumb-empty">Без изображения</a>
+  {% endif %}
+  <div class="card-body">
+    <div class="meta"><span class="chip">{{ post.category_name }}</span>
+      <span>{{ post.author_name }} · {{ (post.published_at or post.created_at)|dt }}</span></div>
+    <h3><a href="{{ url_for('posts.detail', post_id=post.id) }}">{{ post.title }}</a></h3>
+    <p>{{ post.body[:140] }}{% if post.body|length > 140 %}…{% endif %}</p>
+  </div>
+</article>
+{% endmacro %}

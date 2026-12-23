@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_card %}
+{% block title %}Лента{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Лента публикаций</h1>
+  <p class="muted">Здесь показаны только материалы, одобренные модераторами.</p>
+  <form class="search" method="get">
+    <input name="q" value="{{ q }}" placeholder="Поиск по заголовку и тексту">
+    {% if category %}<input type="hidden" name="category" value="{{ category.slug }}">{% endif %}
+    <button class="btn">Найти</button>
+  </form>
+  <div class="chips">
+    <a class="chip {{ '' if category else 'chip-active' }}" href="{{ url_for('posts.index', q=q or None) }}">Все</a>
+    {% for c in categories %}
+      <a class="chip {{ 'chip-active' if category and category.id == c.id else '' }}"
+         href="{{ url_for('posts.index', category=c.slug, q=q or None) }}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% if posts %}
+  <div class="grid">{% for p in posts %}{{ post_card(p) }}{% endfor %}</div>
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('posts.index', page=page-1, q=q or None, category=category.slug if category else None) }}">← Назад</a>{% endif %}
+    <span>Страница {{ page }} из {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('posts.index', page=page+1, q=q or None, category=category.slug if category else None) }}">Вперёд →</a>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">Публикаций не найдено.</div>
+{% endif %}
+{% endblock %}

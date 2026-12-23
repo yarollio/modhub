@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, field_error %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<article class="detail card">
+  <div class="meta">
+    <span class="chip">{{ post.category_name }}</span> {{ status_badge(post.status) }}
+    <span>{{ post.author_name }} · {{ post.created_at|dt }}</span>
+  </div>
+  <h1>{{ post.title }}</h1>
+  {% if post.image_filename %}
+    <img class="full" src="{{ url_for('posts.media', filename=post.image_filename) }}" alt="{{ post.title }}">
+  {% endif %}
+  <div class="body-text">{{ post.body }}</div>
+
+  <div class="actions">
+    {% if can_edit %}<a class="btn btn-ghost" href="{{ url_for('posts.edit', post_id=post.id) }}">Редактировать</a>{% endif %}
+    {% if can_delete %}
+      <form method="post" action="{{ url_for('posts.delete', post_id=post.id) }}" class="inline" data-confirm="Удалить публикацию безвозвратно?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger">Удалить</button>
+      </form>
+    {% endif %}
+    {% if g.user and has_role(g.user, 'moderator') and post.author_id != g.user.id %}
+      <a class="btn" href="{{ url_for('moderation.review', post_id=post.id) }}">Перейти к модерации</a>
+    {% endif %}
+  </div>
+</article>
+
+{% if decisions %}
+<section class="card pad">
+  <h2>История решений модерации</h2>
+  <ul class="timeline">
+    {% for d in decisions %}
+      <li><strong>{{ DECISION_LABELS[d.decision] }}</strong> · {{ d.moderator_name }} · {{ d.created_at|dt }}
+        {% if d.reason %}<div class="muted">Причина: {{ d.reason }}</div>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if reports %}
+<section class="card pad">
+  <h2>Жалобы на публикацию</h2>
+  <ul class="timeline">
+    {% for r in reports %}
+      <li>{{ REPORT_REASONS[r.reason_code] }} — {{ r.reporter_name }} ({{ REPORT_STATUS_LABELS[r.status] }})
+        {% if r.details %}<div class="muted">{{ r.details }}</div>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if g.user and post.status == 'approved' and post.author_id != g.user.id %}
+<section class="card pad">
+  <h2>Пожаловаться</h2>
+  {% if already_reported %}
+    <p class="muted">Вы уже отправили жалобу на эту публикацию.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('posts.report', post_id=post.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Причина
+      <select name="reason_code">
+        {% for code, label in REPORT_REASONS.items() %}
+          <option value="{{ code }}" {{ 'selected' if values.get('reason_code') == code else '' }}>{{ label }}</option>
+        {% endfor %}
+      </select>{{ field_error(errors, 'reason_code') }}</label>
+    <label>Пояснение (необязательно)
+      <textarea name="details" rows="3" maxlength="500">{{ values.get('details', '') }}</textarea>
+      {{ field_error(errors, 'details') }}</label>
+    <button class="btn btn-danger">Отправить жалобу</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

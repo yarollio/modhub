@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Категории{% endblock %}
+{% block content %}
+<h1>Категории</h1>
+<div class="two-col">
+<table class="table">
+  <thead><tr><th>Название</th><th>Описание</th><th>Постов</th><th></th></tr></thead>
+  <tbody>
+  {% for c in categories %}
+    <tr>
+      <td colspan="2">
+        <form method="post" action="{{ url_for('admin.edit_category', category_id=c.id) }}" class="inline-row">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="name" value="{{ c.name }}" required>
+          <input name="description" value="{{ c.description }}" placeholder="Описание">
+          <button class="btn btn-ghost btn-sm">Сохранить</button>
+        </form>
+      </td>
+      <td>{{ c.posts_count }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}" class="inline" data-confirm="Удалить категорию?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<section class="card pad">
+  <h2>Новая категория</h2>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название<input name="name" value="{{ values.get('name', '') }}" required>{{ field_error(errors, 'name') }}</label>
+    <label>Описание<input name="description" value="{{ values.get('description', '') }}">{{ field_error(errors, 'description') }}</label>
+    <button class="btn">Добавить</button>
+  </form>
+</section>
+</div>
+{% endblock %}

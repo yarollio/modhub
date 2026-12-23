@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<h1>Административная панель</h1>
+<div class="stats">
+  <div class="stat"><span>{{ users_total }}</span>Пользователей</div>
+  <div class="stat"><span>{{ blocked }}</span>Заблокировано</div>
+  <div class="stat"><span>{{ categories_total }}</span>Категорий</div>
+  <div class="stat"><span>{{ stats.approved + stats.pending + stats.rejected + stats.removed }}</span>Публикаций</div>
+  <div class="stat stat-red"><span>{{ open_reports }}</span>Открытых жалоб</div>
+</div>
+<div class="grid grid-2">
+  <a class="card pad linkcard" href="{{ url_for('admin.users') }}"><h2>Пользователи и роли →</h2><p class="muted">Назначение ролей, блокировка учётных записей.</p></a>
+  <a class="card pad linkcard" href="{{ url_for('admin.categories') }}"><h2>Категории →</h2><p class="muted">Создание, переименование и удаление категорий.</p></a>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}{{ 'Редактирование' if post else 'Новая публикация' }}{% endblock %}
+{% block content %}
+<section class="form-box wide">
+  <h1>{{ 'Редактирование публикации' if post else 'Новая публикация' }}</h1>
+  {% if post %}<div class="flash flash-info">После сохранения публикация снова попадёт на модерацию.</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Заголовок
+      <input name="title" maxlength="120" value="{{ values.get('title', post.title if post else '') }}" required>
+      {{ field_error(errors, 'title') }}</label>
+    <label>Категория
+      <select name="category_id" required>
+        <option value="">— выберите —</option>
+        {% set current = values.get('category_id', post.category_id if post else '')|string %}
+        {% for c in categories %}
+          <option value="{{ c.id }}" {{ 'selected' if current == c.id|string else '' }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'category_id') }}</label>
+    <label>Текст
+      <textarea name="body" rows="9" maxlength="5000" required>{{ values.get('body', post.body if post else '') }}</textarea>
+      {{ field_error(errors, 'body') }}</label>
+    <label>Изображение (JPEG, PNG, GIF, WEBP, до 5 МБ)
+      <input type="file" name="image" accept="image/*" id="image-input">
+      {{ field_error(errors, 'image') }}</label>
+    {% if post and post.image_filename %}
+      <div class="current-image">
+        <img src="{{ url_for('posts.media', filename='thumbs/' ~ post.image_filename) }}" alt="Текущее изображение">
+        <label class="check"><input type="checkbox" name="remove_image" value="1"> Удалить изображение</label>
+      </div>
+    {% endif %}
+    <img id="image-preview" class="preview" alt="" hidden>
+    <div class="actions">
+      <button class="btn">{{ 'Сохранить' if post else 'Отправить на модерацию' }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('posts.my_posts') }}">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

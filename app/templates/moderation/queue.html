@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Очередь модерации{% endblock %}
+{% block content %}
+<h1>Очередь модерации</h1>
+<div class="stats">
+  <div class="stat"><span>{{ stats.pending }}</span>Ожидают проверки</div>
+  <div class="stat"><span>{{ stats.approved }}</span>Опубликовано</div>
+  <div class="stat"><span>{{ stats.rejected }}</span>Отклонено</div>
+  <div class="stat"><span>{{ stats.removed }}</span>Удалено</div>
+  <div class="stat stat-red"><span>{{ open_reports }}</span>Открытых жалоб</div>
+</div>
+{% if by_moderator %}
+<section class="card pad">
+  <h2>Решения по модераторам</h2>
+  {% set mx = by_moderator[0].n %}
+  {% for m in by_moderator %}
+    <div class="barrow"><span class="barlabel">{{ m.moderator_name }}</span>
+      <span class="hbar" style="width: {{ (m.n / mx * 100)|round|int }}%">{{ m.n }}</span></div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if posts %}
+<table class="table">
+  <thead><tr><th>Заголовок</th><th>Автор</th><th>Категория</th><th>Поступила</th><th></th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+    <tr><td>{{ p.title }}{% if p.image_filename %} <span class="chip">фото</span>{% endif %}</td>
+      <td>{{ p.author_name }}</td><td>{{ p.category_name }}</td><td>{{ p.created_at|dt }}</td>
+      <td><a class="btn btn-sm" href="{{ url_for('moderation.review', post_id=p.id) }}">Проверить</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="empty">Очередь пуста — все публикации проверены.</div>
+{% endif %}
+<p><a href="{{ url_for('moderation.history') }}">Журнал всех решений →</a></p>
+{% endblock %}

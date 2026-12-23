@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Жалобы{% endblock %}
+{% block content %}
+<h1>Жалобы пользователей</h1>
+<div class="chips">
+  {% for key, label in [('open','Открытые'),('resolved','Принятые'),('dismissed','Отклонённые'),('all','Все')] %}
+    <a class="chip {{ 'chip-active' if status == key else '' }}" href="{{ url_for('moderation.reports', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{% if reports %}
+<table class="table">
+  <thead><tr><th>Публикация</th><th>Причина</th><th>Автор жалобы</th><th>Статус</th><th>Действие</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+  <tr>
+    <td><a href="{{ url_for('posts.detail', post_id=r.post_id) }}">{{ r.post_title }}</a>
+      <div class="muted">{{ r.created_at|dt }}</div></td>
+    <td>{{ REPORT_REASONS[r.reason_code] }}{% if r.details %}<div class="muted">{{ r.details }}</div>{% endif %}</td>
+    <td>{{ r.reporter_name }}</td>
+    <td><span class="status status-r-{{ r.status }}">{{ REPORT_STATUS_LABELS[r.status] }}</span>
+      {% if r.resolution_note %}<div class="muted">{{ r.resolution_note }}</div>{% endif %}</td>
+    <td>
+      {% if r.status == 'open' and r.post_author_id != g.user.id %}
+      <form method="post" action="{{ url_for('moderation.resolve', report_id=r.id) }}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input name="note" placeholder="Комментарий" maxlength="500">
+        <div class="actions">
+          <button class="btn btn-danger btn-sm" name="action" value="remove">Удалить пост</button>
+          <button class="btn btn-ghost btn-sm" name="action" value="dismiss">Отклонить жалобу</button>
+        </div>
+      </form>
+      {% else %}—{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<div class="empty">Жалоб нет.</div>{% endif %}
+{% endblock %}
